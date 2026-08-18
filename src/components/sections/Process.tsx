@@ -50,31 +50,45 @@ export default function Process() {
           </Reveal>
         </div>
 
-        <div className="relative">
-          {/* Connecting Line (Desktop) */}
-          <div className="hidden lg:block absolute top-1/2 left-0 w-full h-px bg-brand-navy/10 -translate-y-1/2 overflow-hidden">
+        <div className="relative px-4">
+          {/* Progress Lines */}
+          {/* Horizontal Line (Desktop) */}
+          <div className="hidden lg:block absolute top-8 left-[10%] right-[10%] h-px bg-brand-navy/10 z-0">
             <motion.div 
               initial={{ scaleX: 0 }}
               whileInView={{ scaleX: 1 }}
               viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 2, ease: "easeInOut" }}
+              transition={{ duration: 1.5, ease: "easeInOut" }}
               className="w-full h-full bg-brand-navy origin-left opacity-30"
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-12 lg:gap-8">
+          {/* Vertical Line (Mobile/Tablet) */}
+          <div className="lg:hidden absolute left-1/2 md:left-8 top-0 bottom-0 w-px bg-brand-navy/10 z-0 -translate-x-1/2 md:translate-x-0">
+            <motion.div 
+              initial={{ scaleY: 0 }}
+              whileInView={{ scaleY: 1 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 1.5, ease: "easeInOut" }}
+              className="w-full h-full bg-brand-navy origin-top opacity-30"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-8 relative z-10">
             {steps.map((step, i) => (
-              <Reveal key={step.id} delay={0.2 + i * 0.1} className="relative z-10">
+              <Reveal key={step.id} delay={0.2 + i * 0.1}>
                 <div className="flex flex-col items-center lg:items-start text-center lg:text-left group">
                   {/* Step ID / Marker */}
-                  <div className="w-16 h-16 rounded-full bg-white border border-brand-accent flex items-center justify-center mb-8 group-hover:bg-brand-navy group-hover:text-white transition-all duration-500 shadow-sm">
+                  <div className="w-16 h-16 rounded-full bg-brand-soft-gray border border-brand-accent flex items-center justify-center mb-8 group-hover:bg-brand-navy group-hover:text-white group-hover:border-brand-navy transition-all duration-500 shadow-sm relative z-10">
                     <span className="text-sm font-bold tracking-widest">{step.id}</span>
                   </div>
                   
-                  <h4 className="text-2xl font-display mb-4 group-hover:italic transition-all">{step.title}</h4>
-                  <p className="text-brand-navy/50 text-sm leading-relaxed font-light max-w-[200px] mx-auto lg:mx-0">
-                    {step.description}
-                  </p>
+                  <div className="max-w-[280px]">
+                    <h4 className="text-2xl font-display mb-4 group-hover:italic transition-all">{step.title}</h4>
+                    <p className="text-brand-navy/50 text-sm leading-relaxed font-light">
+                      {step.description}
+                    </p>
+                  </div>
                 </div>
               </Reveal>
             ))}
