@@ -71,18 +71,42 @@ const featuredProperties: FeaturedProperty[] = [
 export default function FeaturedShowcase() {
   const carouselRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Initial check
+    handleScroll();
+    
+    const autoSlide = setInterval(() => {
+      if (carouselRef.current && !hoveredCardId) {
+        const { scrollLeft, scrollWidth, clientWidth } = carouselRef.current;
+        if (scrollLeft + clientWidth >= scrollWidth - 10) {
+          carouselRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          scroll('right');
+        }
+      }
+    }, 6000);
+
+    return () => clearInterval(autoSlide);
+  }, [hoveredCardId]);
 
   const handleScroll = () => {
     if (carouselRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = carouselRef.current;
       const progress = (scrollLeft / (scrollWidth - clientWidth)) * 100;
       setScrollProgress(progress);
+      
+      setCanScrollLeft(scrollLeft > 10);
+      setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
     }
   };
 
   const scroll = (direction: 'left' | 'right') => {
     if (carouselRef.current) {
-      const scrollAmount = window.innerWidth * 0.4;
+      const scrollAmount = carouselRef.current.clientWidth * 0.8;
       carouselRef.current.scrollBy({
         left: direction === 'left' ? -scrollAmount : scrollAmount,
         behavior: 'smooth'
@@ -107,21 +131,6 @@ export default function FeaturedShowcase() {
               </h2>
             </Reveal>
           </div>
-
-          <Reveal delay={0.4} className="flex gap-4">
-            <button 
-              onClick={() => scroll('left')}
-              className="w-16 h-16 rounded-full border border-brand-navy/10 flex items-center justify-center hover:bg-brand-navy hover:text-white transition-all duration-500"
-            >
-              <ArrowLeft size={24} />
-            </button>
-            <button 
-              onClick={() => scroll('right')}
-              className="w-16 h-16 rounded-full border border-brand-navy/10 flex items-center justify-center hover:bg-brand-navy hover:text-white transition-all duration-500"
-            >
-              <ArrowRight size={24} />
-            </button>
-          </Reveal>
         </div>
       </Container>
 
@@ -130,17 +139,55 @@ export default function FeaturedShowcase() {
         <div 
           ref={carouselRef}
           onScroll={handleScroll}
-          className="flex gap-10 px-6 md:px-12 lg:px-20 overflow-x-auto hide-scrollbar cursor-grab active:cursor-grabbing snap-x snap-mandatory"
+          className="flex gap-10 px-6 md:px-12 lg:px-16 overflow-x-auto hide-scrollbar cursor-grab active:cursor-grabbing snap-x snap-mandatory scroll-px-6 md:scroll-px-12 lg:scroll-px-16"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {featuredProperties.map((property) => (
-            <div key={property.id} className="snap-center">
-              <FeaturedPropertyCard property={property} />
+            <div key={property.id} className="snap-start first:ml-0">
+              <FeaturedPropertyCard 
+                property={property} 
+                isHovered={hoveredCardId === property.id}
+                onMouseEnter={() => setHoveredCardId(property.id)}
+                onMouseLeave={() => setHoveredCardId(null)}
+              />
             </div>
           ))}
-          {/* Spacer for end of carousel */}
-          <div className="flex-shrink-0 w-20 md:w-40" />
+          {/* Subtle spacer for trailing edge */}
+          <div className="flex-shrink-0 w-6 md:w-12 lg:w-16" />
         </div>
+
+        {/* Floating Navigation Buttons - Conditional Visibility */}
+        {canScrollLeft && (
+          <motion.div 
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -10 }}
+            className="absolute top-1/2 -translate-y-1/2 left-4 md:left-8 lg:left-10 z-20"
+          >
+            <div 
+              onClick={() => scroll('left')}
+              className="w-14 h-14 md:w-16 md:h-16 rounded-full border border-brand-navy/10 bg-white/80 backdrop-blur-sm flex items-center justify-center hover:bg-brand-navy hover:text-white transition-all duration-500 cursor-pointer shadow-sm"
+            >
+              <ArrowLeft size={24} />
+            </div>
+          </motion.div>
+        )}
+        
+        {canScrollRight && (
+          <motion.div 
+            initial={{ opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 10 }}
+            className="absolute top-1/2 -translate-y-1/2 right-4 md:right-8 lg:right-10 z-20"
+          >
+            <div 
+              onClick={() => scroll('right')}
+              className="w-14 h-14 md:w-16 md:h-16 rounded-full border border-brand-navy/10 bg-white/80 backdrop-blur-sm flex items-center justify-center hover:bg-brand-navy hover:text-white transition-all duration-500 cursor-pointer shadow-sm"
+            >
+              <ArrowRight size={24} />
+            </div>
+          </motion.div>
+        )}
       </div>
 
       {/* Progress Indicator */}
